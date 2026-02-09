@@ -1,0 +1,52 @@
+
+
+在：
+  推：
+    分支： [ 主要，主要 ]
+  工作流程_调度：
+
+职位：
+  建造者：
+    运行：ubuntu-latest
+    
+    步骤：
+    - 名称：结账代码
+      用途：操作/结账@v3
+      和：
+        子模块：下降
+    
+    - 名称：设置ESP-IDF
+      使用：espressif/esp-idf-ci-action @v1
+      和：
+        esp_idf_版本：v5。4
+        目标：esp32s3
+    
+    - 名称：配置项目
+      运行：|
+        idf.py 设置目标 esp32s3
+        echo "CONFIG_LV_FONT_FMT_TXT_LARGE=y" >> sdkconfig.defaults
+    
+    - 名称： 构建加固
+      运行： idf.py 构建
+    
+    - 名称：生成夹具
+      运行：|
+        海报制作
+        esptool.py --chip esp32s3 merge_bin \
+          -o merged-flash.bin \
+          --flash_mode dio \
+          --flash_size 16MB \
+          0x0引导加载程序/引导加载程序.bin \
+          0x100000 xiaozhi.bin \
+          0x8000分区表/分区表.bin \
+          0xd000 ota_data_initial.bin
+    
+    - 名称： 上传工件
+      使用：actions/upload-artifact @v3
+      和：
+        名称： 加固
+        路径： |
+          构建/merged-flash.bin
+          构建/xiaozhi.bin
+          构建/bootloader/bootloader.bin
+          构建/分区表/分区表.bin
